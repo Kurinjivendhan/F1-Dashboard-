@@ -1,0 +1,126 @@
+{% extends 'home.html' %}
+{% load static %}
+
+{% block css %}
+    <link rel="stylesheet" href="{% static 'standings/css/home.css' %}">
+{% endblock %}
+
+{% block body %}
+
+<section>
+    
+<div class="b1">
+
+    <div class="heading">
+    <h1>Current Standings of Teams </h1>
+    </div>
+
+    <div class="search">
+    <input type="text" id="searchteam" placeholder="Search Team">
+    </div>
+
+
+    <div class="tableu">
+    <table border="">
+        <thead>
+            <th>Position</th>
+            <th>Team</th>
+            <th>Points</th>
+            <th>Wins</th>
+        </thead>
+
+        <tbody id="teams"></tbody>
+    </table>
+    </div>
+    </div>
+
+
+</section>
+
+<style>
+
+    .b1{
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 30px;
+    }
+
+    .search{
+        position: relative;
+        top: 20px ;
+    }
+
+    .search input{
+        padding: 10px;
+        border-radius: 10px;
+    }
+
+    table{
+        margin-bottom: 20px;
+    }
+   
+    table thead th{
+        padding: 10px;
+    }
+    table tbody td{
+        padding: 15px;
+    }
+    table thead th{
+background:#ff4d4d;
+position: sticky;
+top: 0;
+    
+    }
+
+    table tbody tr:nth-child(even){
+        background:#1c1c1c;
+        color: white;
+    }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>   
+<script>
+    fetch("https://api.jolpi.ca/ergast/f1/current/constructorStandings")
+    .then(response => response.json())
+    .then(data => {
+        let apidata = data.MRData.StandingsTable.StandingsLists[0].ConstructorStandings
+        console.log(apidata)
+
+        let table = document.getElementById("teams")
+
+        apidata.forEach(e =>{
+            let row=`
+            <tr>
+                <td>${e.position}</td>
+                <td>${e.Constructor.name}</td>
+                <td>${e.points}</td>
+                <td>${e.wins}</td>
+            </tr>`;
+            table.innerHTML+=row
+        })
+    })
+
+
+    let input = document.getElementById("searchteam").addEventListener('keyup',function(){
+        let search = this.value.toLowerCase()
+        let rows = document.querySelectorAll("#teams tr");
+
+        rows.forEach(function(rows){
+            let text = rows.textContent.toLowerCase();
+
+            if(text.includes(search)){
+                rows.style.display=""
+            }else{
+                rows.style.display="none"
+            }
+        })
+    })
+
+
+
+    
+
+</script>
+{% endblock %}

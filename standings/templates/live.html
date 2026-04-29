@@ -1,0 +1,46 @@
+{% extends 'home.html' %}
+{% load static %}
+
+{% block css %}
+    <link rel="stylesheet" href="{% static 'standings/css/home.css' %}">
+    <link rel="stylesheet" href="{% static 'standings/css/live.css' %}">
+    {% endblock %}
+
+
+{% block body %}
+
+
+<h1>Live Race Tracker </h1>
+
+<table border="">
+    <tr>
+        <th>Position</th>
+        <th>Driver Number</th>
+        <th>lap</th>
+        <th>Date</th>
+    </tr>
+
+
+    {% for p in positions %}
+    <tr>
+        
+        <td>{{ p.position }}</td>
+        <td>{{ p.driver_number }}</td>
+        <td>{{ driver.lap }}</td>
+        <td>{{ driver.date }}</td>
+        {% endfor %}
+    </tr>
+</table>
+
+
+
+
+
+
+<script>
+setTimeout(function(){
+location.reload();
+},5000);
+</script>
+
+{% endblock %}

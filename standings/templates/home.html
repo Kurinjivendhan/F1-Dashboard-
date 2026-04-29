@@ -1,0 +1,136 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>F1 Dashboard Analytics</title>
+    {% block css %}
+    <link rel="stylesheet" href="{% static 'standings/css/home.css' %}">
+    {% endblock %}
+    
+</head>
+<body>
+        
+        <nav>
+            <div class="img"></div>
+            
+            <ul>
+                <li><a href="{% url 'home' %}">Home</a></li>
+                <li><a href="{% url 'driver' %}">Drivers</a></li>
+                <li><a href="{% url 'constructor' %}">Constructors</a></li>
+                <li><a href="{% url 'race' %}">Race</a></li>
+                <li><a href="{% url 'compare' %}">Compare</a></li>
+                
+                
+            </ul>
+        </nav>
+       
+       {% block body %} 
+        <main>
+            <div class="heading">
+            <h2>Formula 1 Analytics Dashboard</h2>
+            <p>Live F1 statistics, driver comparisons, telemetry data and race analytics</p>
+            </div>
+
+            <div class="bottom">
+            
+
+
+            <div class="infor">
+                <h2>Season Info</h2>
+                    <p><strong>Season:</strong> {{ season }}</p>
+                    <p><strong>Round:</strong>{{ round }}</p>
+            </div>
+
+            
+
+
+            <div class="top3">
+            <h2>Current Top 3 Drivers</h2>
+
+            <div class="top-drivers">
+
+            {% for driver in top3 %}
+
+            <div class="driver-card">
+
+            <h3>
+            {{ driver.Driver.givenName }} {{ driver.Driver.familyName }}
+            </h3>
+
+            <p><strong>Team:</strong> {{ driver.Constructors.0.name }}</p>
+            <p><strong>Points:</strong> {{ driver.points }}</p>
+            <p><strong>Wins:</strong> {{ driver.wins }}</p>
+            <p><strong>Position:</strong> {{ driver.position }}</p>
+
+            </div>
+
+            {% endfor %}
+
+            </div>
+            </div>
+
+            <div class="cons">
+            <h2>Current Top 3 Constructors</h2>
+
+            <div class="constructors">
+
+            {% for team in cons %}
+
+            <div class="team-card">
+
+            <h3>{{ team.Constructors.0.name }}</h3>
+
+            <p><strong>Position:</strong> {{ team.position }}</p>
+            <p><strong>Points:</strong> {{ team.points }}</p>
+            <p><strong>Wins:</strong> {{ team.wins }}</p>
+            <!-- <p><strong>Nationality:</strong> {{ team.Constructor.nationality }}</p> -->
+
+            </div>
+
+            {% endfor %}
+
+            </div>
+            </div>
+
+            <!-- <div class="table">
+
+                <h2>Current Standings</h2>
+            <table border="">
+                <tr>
+                    <th>Position</th>
+                    <th>Name</th>
+                    <th>Team</th>
+                    <th>Points</th>
+                </tr>
+
+                {% for d in drivers %}
+                <tr>
+                    <th>{{ d.positionText }}</th>
+                    <th>{{ d.name }}</th>
+                    <th>{{ d.team }}</th>
+                    <th>{{ d.points }}</th>
+                </tr>
+                {% endfor %}
+            </table>
+            </div> -->
+
+        </div>
+        </main>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const cards = document.querySelectorAll('.driver-card');
+                cards.forEach(card => {
+                    card.addEventListener('click', () => {
+                        cards.forEach(c => c.classList.remove('selected'));
+                        card.classList.add('selected');
+                    });
+                });
+            });
+        </script>
+
+        {% endblock %}
+</body>
+</html>

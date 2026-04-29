@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <center>
+        
+    <h1>F1 Driver Standings</h1>
+
+    <table border="">
+        <tr>
+            <th>Position</th>
+            <th>Name</th>
+            <th>Team</th>
+            <th>Points</th>
+            <th>Nationality</th>
+        </tr>
+
+        {% for d in drivers %}
+        <tr>
+            <td>{{ d.positionText }}</td>
+            <td>{{ d.name}}</td>
+            <td>{{ d.team }}</td>
+            <td>{{ d.points }}</td>
+            <td>{{ d.nationality}}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    </center>
+</body>
+</html>

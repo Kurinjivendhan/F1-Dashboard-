@@ -1,0 +1,33 @@
+body{
+            background:#111;
+            color:white;
+            font-family:Arial;
+            text-align:center;
+        }
+
+        h1{
+            position: relative;
+            top: 20px;
+            color:#e10600;
+        }
+
+        table{
+            position: relative;
+            top: 20px;
+            margin:auto;
+            border-collapse:collapse;
+            width:70%;
+        }
+
+        th,td{
+            /* border:1px solid #444; */
+            padding:10px;
+        }
+
+        th{
+            background:#e10600;
+        }
+
+        tr:nth-child(even){
+            background:#1c1c1c;
+        }

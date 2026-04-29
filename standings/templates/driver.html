@@ -1,0 +1,213 @@
+{% extends 'home.html'%}
+{% load static %}
+
+
+{% block css %}
+    <link rel="stylesheet" href="{% static 'standings/css/home.css' %}">
+{% endblock %}
+
+{% block body %}
+
+
+
+<main>
+    <div class="b2">
+
+    <div class="controls">
+        <input type="text" id="searchdriver" placeholder="Search Driver...">
+
+        <select id="teamfilter">
+            <option value="all">All Team</option>
+            <option value="Red Bull">Red Bull</option>
+            <option value="Ferrari">Ferrari</option>
+            <option value="Mercedes">Mercedes</option>
+            <option value="McLaren">McLaren</option>
+            <option value="Williams">Williams</option>
+        </select>
+    </div>
+   
+
+<div class="main">
+<div class="heading">
+<h1>Driver Standings of 2026 Season </h1>
+</div>
+
+<div class="table">
+<table border="">
+    <thead>
+        <th>Position</th>
+        <th>Driver</th>
+        <th>Team</th>
+        <th>Points</th>
+        <th>Wins</th>
+        <th>Nationality</th>
+    </thead>
+
+    <tbody id="driversTable"></tbody>
+</table>
+</div>
+</div>
+</div>
+
+<h1>   Chart Representation</h1>
+<canvas id="pointsChart"></canvas>
+
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    .main{
+        display: inline-block;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 40px;
+    }
+
+    .heading{
+        position: relative;
+        top: 10px;
+    }
+
+    table{
+        padding: 20px;
+    }
+
+    table thead th{
+        padding: 10px;
+    }
+
+    table tbody td{
+        padding: 10px;
+    }
+
+
+
+    table tbody tr:nth-child(even){
+            background:#1c1c1c;
+            color: white;
+    }
+
+    thead th{
+    position:sticky;
+    top:0;
+    background:#ff4d4d;
+    }
+
+
+
+    .controls{
+        display: flex;
+        justify-content: space-around;
+    }
+
+    .controls input{
+        padding: 10px;
+        border-radius: 15px;
+    }
+
+    .controls select{
+        border-radius: 10px;
+    }
+</style>
+
+
+
+<script>
+    fetch("https://api.jolpi.ca/ergast/f1/current/driverStandings")
+    .then(response => response.json())
+    .then(data => {
+        let standings = data.MRData.StandingsTable.StandingsLists[0].DriverStandings;
+
+        let table = document.getElementById("driversTable")
+
+        standings.forEach(driver => {
+            let row = `
+            <tr>
+                <td>${driver.position}</td>
+                <td>${driver.Driver.givenName} ${driver.Driver.familyName}</td>
+                <td>${driver.Constructors[0].name}</td>
+                <td>${driver.points}</td>
+                <td>${driver.wins}</td>
+                <td>${driver.Driver.nationality}</td>
+            </tr>`;
+            table.innerHTML+=row;
+            
+        });
+    })
+
+
+
+    let input = document.getElementById("searchdriver");
+    input.addEventListener("keyup", function(){
+    let search = this.value.toLowerCase();
+
+    let rows = document.querySelectorAll("#driversTable tr");
+
+    rows.forEach(function(row){
+
+    let name = row.textContent.toLowerCase();
+
+    if(name.includes(search)){
+    row.style.display = "";
+    }else{
+    row.style.display = "none";
+    }
+
+});
+});
+
+
+    let filter = document.getElementById("teamfilter");
+    filter.addEventListener('change', function(){
+        let team = this.value.toLowerCase();
+
+        let rows = document.querySelectorAll('#driversTable tr');
+
+        rows.forEach(function(row){
+            let text = row.textContent.toLowerCase();
+            
+            if(team==="all"){
+                row.style.display ="table-row";
+            }else if (text.includes(team)){
+                row.style.display="table-row";
+            }else{
+                row.style.display="none"
+            }
+        })
+    })
+
+
+
+
+    fetch("https://api.jolpi.ca/ergast/f1/current/driverStandings")
+.then(res => res.json())
+.then(data => {
+
+let standings = data.MRData.StandingsTable.StandingsLists[0].DriverStandings;
+
+let names = standings.map(d => d.Driver.familyName);
+let points = standings.map(d => d.points);
+
+let ctx = document.getElementById("pointsChart");
+
+new Chart(ctx, {
+type: "bar",
+data: {
+labels: names,
+datasets: [{
+label: "Driver Points",
+data: points
+}]
+}
+});
+
+});
+</script>
+
+
+
+
+{% endblock %}

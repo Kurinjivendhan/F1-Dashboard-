@@ -1,0 +1,209 @@
+{% extends 'home.html' %}
+{% load static %}
+
+{% block css %}
+    <link rel="stylesheet" href="{% static 'standings/css/home.css' %}">
+{% endblock %}
+
+{% block body %}
+
+<div class="total">
+<div class="head"><h1>Compare Two Drivers</h1></div>
+
+<br>
+
+
+<div class="names">
+<select  id="driver1"></select>
+<select  id="driver2"></select>
+
+
+<button onclick="compareDrivers()">Compare</button>
+</div>
+
+<br><br>
+
+<div class="table">
+<table border="">
+
+    <tr>
+        <th>Stats</th>
+        <th id="name1">Driver 1</th>
+        <th id="name2">Driver 2</th>
+    </tr>
+
+    <tr>
+        <td>Points</td>
+        <td id="points1">0</td>
+        <td id="points2">0</td>
+    </tr>
+
+    <tr>
+        <td>Wins</td>
+        <td id="wins1">0</td>
+        <td id="wins2">0</td>
+    </tr>
+
+    <tr>
+        <td>Team</td>
+        <td id="team1">None</td>
+        <td id="team2">None</td>
+    </tr>
+
+    
+</table>
+</div>
+</div>
+<br><br>
+<!-- <canvas id="myChart" width="200" height="40"></canvas> -->
+
+
+
+<style>
+.head{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.total{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.names button{
+    cursor: pointer;
+}
+
+.names button:hover{
+    background-color: rgb(180, 167, 167);
+}
+.names #driver1, #driver2, button{
+    border-radius: 10px;
+    padding: 5px;
+}
+
+.table tr>td, tr>th{
+    padding: 5px;
+}
+
+.table tr>th{
+    background-color: red;
+}
+
+.table tr:nth-child(even){
+    background:#1c1c1c;
+    color: white;
+
+}
+
+
+</style>
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    let chart;
+    let driversData = [];
+
+async function loadDrivers() {
+    try {
+
+        const response = await fetch("https://api.jolpi.ca/ergast/f1/current/driverStandings");
+        const data = await response.json();
+
+        console.log(data);
+
+        driversData = data?.MRData?.StandingsTable?.StandingsLists?.[0]?.DriverStandings || [];
+
+        console.log("Drivers Loaded:", driversData.length);
+
+        const d1 = document.getElementById("driver1");
+        const d2 = document.getElementById("driver2");
+
+        driversData.forEach((d, index) => {
+            let name = d.Driver.givenName + " " + d.Driver.familyName;
+
+            d1.add(new Option(name, index));
+            d2.add(new Option(name, index));
+        });
+
+    } catch (error) {
+        console.error("API Error:", error);
+    }
+}
+
+function compareDrivers() {
+
+    if (driversData.length === 0) {
+        alert("Data not loaded yet");
+        return;
+    }
+
+    const i1 = parseInt(document.getElementById("driver1").value);
+    const i2 = parseInt(document.getElementById("driver2").value);
+
+    if (isNaN(i1) || isNaN(i2)) {
+        alert("Select both drivers");
+        return;
+    }
+
+    const driver1 = driversData[i1];
+    const driver2 = driversData[i2];
+
+    document.getElementById("name1").innerText =
+        driver1.Driver.givenName + " " + driver1.Driver.familyName;
+
+    document.getElementById("name2").innerText =
+        driver2.Driver.givenName + " " + driver2.Driver.familyName;
+
+    document.getElementById("points1").innerText = driver1.points;
+    document.getElementById("points2").innerText = driver2.points;
+
+    document.getElementById("wins1").innerText = driver1.wins;
+    document.getElementById("wins2").innerText = driver2.wins;
+
+    document.getElementById("team1").innerText =
+        driver1.Constructors[0].name;
+
+    document.getElementById("team2").innerText =
+        driver2.Constructors[0].name;
+
+
+    const points1 = Number(driver1.points) || 1;
+const points2 = Number(driver2.points) || 1;
+
+const wins1 = Number(driver1.wins) || 1;
+const wins2 = Number(driver2.wins) || 1;
+
+console.log(points1, points2, wins1, wins2);
+
+if (chart) chart.destroy();
+
+const ctx = document.getElementById("myChart").getContext("2d");
+
+chart = new Chart(ctx, {
+    type: "bar",
+    data: {
+        labels: ["Points", "Wins"],
+        datasets: [
+            {
+                label: name1,
+                data: [points1, wins1],
+            },
+            {
+                label: name2,
+                data: [points2, wins2],
+            }
+        ]
+    }
+});}
+
+
+loadDrivers();
+
+</script>
+{% endblock %}
